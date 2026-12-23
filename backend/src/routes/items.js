@@ -5,6 +5,19 @@ const { checkItem } = require("../validate");
 
 const router = express.Router();
 
+// Validate task ID
+const validateId = (req, res, next) => {
+  const id = Number(req.params.id);
+
+  if (!Number.isInteger(id) || id <= 0) {
+    return res.status(400).json({
+      error: "Invalid task ID"
+    });
+  }
+
+  next();
+};
+
 // GET: Fetch all tasks
 router.get("/", async (req, res) => {
   try {
@@ -22,12 +35,12 @@ router.get("/", async (req, res) => {
 });
 
 // GET: Fetch one task by ID
-router.get("/:id", async (req, res) => {
+router.get("/:id", validateId, async (req, res) => {
   try {
     const { data, error } = await supabase
       .from("tasks")
       .select("*")
-      .eq("id", req.params.id)
+      .eq("id", Number(req.params.id))
       .maybeSingle();
 
     if (error) throw error;
@@ -72,7 +85,7 @@ router.post("/", async (req, res) => {
 });
 
 // PATCH: Update an existing task
-router.patch("/:id", async (req, res) => {
+router.patch("/:id", validateId, async (req, res) => {
   try {
     const validationError = checkItem(req.body, true);
 
@@ -98,7 +111,7 @@ router.patch("/:id", async (req, res) => {
     const { data, error } = await supabase
       .from("tasks")
       .update(updates)
-      .eq("id", req.params.id)
+      .eq("id", Number(req.params.id))
       .select()
       .maybeSingle();
 
@@ -115,12 +128,12 @@ router.patch("/:id", async (req, res) => {
 });
 
 // DELETE: Delete a task
-router.delete("/:id", async (req, res) => {
+router.delete("/:id", validateId, async (req, res) => {
   try {
     const { data, error } = await supabase
       .from("tasks")
       .delete()
-      .eq("id", req.params.id)
+      .eq("id", Number(req.params.id))
       .select()
       .maybeSingle();
 
